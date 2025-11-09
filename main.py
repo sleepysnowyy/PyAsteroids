@@ -1,8 +1,11 @@
-from pygame.time import Clock
 from constants import *
 import pygame
+import sys
 from logger import log_state
+from logger import log_event
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 
 def main():
@@ -12,10 +15,15 @@ def main():
     # create groups for game objects
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+
     Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = updatable
 
     # init game objects
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+    asteroid_field = AsteroidField()
 
     # init envriment variables like screen, clock, detatime
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -43,6 +51,13 @@ def main():
         updatable.update(dt)
         for member in drawable:
             member.draw(screen)
+
+        # check collisons
+        for object in asteroids:
+            if object.collides_with(player) is True:
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
 
         # get detatime and flip screen
         dt = clock.tick(60.0) / 1000
